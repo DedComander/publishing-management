@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
+<VBox spacing="15" alignment="TOP_CENTER" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.ProfileController"
+      style="-fx-background-color: #F9F7E8;">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <Label text="Профиль" styleClass="label-title" style="-fx-font-size: 20px;"/>
+
+    <HBox spacing="20" alignment="CENTER">
+        <ImageView fx:id="avatarView" fitWidth="100" fitHeight="100" preserveRatio="true"
+                   style="-fx-border-radius: 50; -fx-background-radius: 50;"/>
+        <VBox spacing="5">
+            <Label fx:id="nameLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+            <Label fx:id="phoneLabel" style="-fx-text-fill: #666;"/>
+            <Label fx:id="roleLabel" style="-fx-text-fill: #666;"/>
+            <Button text="Загрузить аватар" onAction="#handleUploadAvatar"/>
+        </VBox>
+    </HBox>
+
+    <Separator/>
+
+    <GridPane hgap="10" vgap="15">
+        <Label text="Баланс:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-weight: bold;"/>
+        <Label fx:id="balanceLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"
+               style="-fx-font-size: 18px; -fx-text-fill: #2E7D32; -fx-font-weight: bold;"/>
+
+        <Label text="Пополнить баланс:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10" GridPane.rowIndex="1" GridPane.columnIndex="1">
+            <TextField fx:id="rechargeAmount" promptText="Сумма"/>
+            <Button fx:id="rechargeButton" text="Пополнить" onAction="#handleRecharge"/>
+        </HBox>
+    </GridPane>
+
+    <Separator/>
+
+    <Label text="История операций" style="-fx-font-weight: bold;"/>
+    <ListView fx:id="historyList" prefHeight="150"/>
+</VBox>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.ClientsController">
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <Label text="Управление клиентами" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="10">
+        <TextField fx:id="searchField" promptText="Поиск по имени, email или ИНН" HBox.hgrow="ALWAYS"/>
+        <Button text="Найти" onAction="#handleSearch"/>
+        <Button text="Очистить" onAction="#handleClearSearch"/>
+        <Button text="Добавить" onAction="#handleAddClient"/>
+        <Button text="Обновить" onAction="#handleRefresh"/>
+    </HBox>
+
+    <TableView fx:id="clientsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+            <TableColumn fx:id="colType" text="Тип" prefWidth="80"/>
+            <TableColumn fx:id="colFullName" text="Имя / Название" prefWidth="200"/>
+            <TableColumn fx:id="colPhone" text="Телефон" prefWidth="120"/>
+            <TableColumn fx:id="colEmail" text="Email" prefWidth="150"/>
+            <TableColumn fx:id="colInn" text="ИНН" prefWidth="120"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10">
+        <Button text="Редактировать" onAction="#handleEditClient"/>
+        <Button text="Удалить" onAction="#handleDeleteClient"/>
+    </HBox>
+</VBox>

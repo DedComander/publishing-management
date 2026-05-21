@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.AvailableOrdersController">
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <Label text="Доступные заказы (без автора)" styleClass="label-title"/>
+
+    <TableView fx:id="ordersTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn text="№ заказа" fx:id="colOrderNumber" prefWidth="120"/>
+            <TableColumn text="Название" fx:id="colTitle" prefWidth="250"/>
+            <TableColumn text="Клиент" fx:id="colClient" prefWidth="200"/>
+            <TableColumn text="Тип продукции" fx:id="colProductType" prefWidth="150"/>
+            <TableColumn text="Сумма" fx:id="colTotalCost" prefWidth="120"/>
+        </columns>
+    </TableView>
+
+    <Button text="Взять заказ" onAction="#handleTakeOrder" styleClass="button-accent"/>
+</VBox>

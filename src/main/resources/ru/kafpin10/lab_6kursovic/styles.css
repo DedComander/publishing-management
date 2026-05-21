@@ -1,0 +1,139 @@
+/* ========== ОБЩИЕ СТИЛИ ========== */
+.root {
+    -fx-font-family: "Segoe UI", "System", sans-serif;
+    -fx-base: #F9F7E8;
+    -fx-background: #F9F7E8;
+}
+
+/* Основной фон для Scene */
+.root-pane, .vbox, .grid-pane, .scroll-pane {
+    -fx-background-color: #F9F7E8;
+}
+
+/* Заголовки окон */
+.label-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E7D32;
+}
+
+/* ========== КНОПКИ ========== */
+.button {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #388E3C;
+}
+
+.button:pressed {
+    -fx-background-color: #1B5E20;
+}
+
+/* Жёлтые акцентные кнопки */
+.button-accent {
+    -fx-background-color: #FFC107;
+    -fx-text-fill: #212121;
+}
+
+.button-accent:hover {
+    -fx-background-color: #FFA000;
+}
+
+/* Красные кнопки для удаления/отмены */
+.button-danger {
+    -fx-background-color: #f44336;
+}
+
+.button-danger:hover {
+    -fx-background-color: #d32f2f;
+}
+
+/* ========== ТАБЛИЦЫ ========== */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #C8E6C9;
+    -fx-border-radius: 5;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #2E7D32;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: #2E7D32;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #F9F7E8;
+}
+
+.table-row-cell:even {
+    -fx-background-color: white;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #C8E6C9;
+    -fx-text-fill: #212121;
+}
+
+/* ========== ПОЛЯ ВВОДА ========== */
+.text-field, .text-area, .combo-box, .date-picker {
+    -fx-background-color: white;
+    -fx-border-color: #C8E6C9;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 5;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: #4CAF50;
+    -fx-border-width: 2;
+}
+
+/* ========== ВКЛАДКИ / РАЗДЕЛИТЕЛИ ========== */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #F9F7E8;
+}
+
+.tab {
+    -fx-background-color: #E8F5E9;
+    -fx-text-fill: #2E7D32;
+}
+
+.tab:selected {
+    -fx-background-color: #4CAF50;
+    -fx-text-fill: white;
+}
+
+.separator .line {
+    -fx-border-color: #C8E6C9;
+    -fx-border-width: 1;
+}
+
+/* ========== ЛЕЙБЛЫ ========== */
+.label {
+    -fx-text-fill: #212121;
+}
+
+.label-error {
+    -fx-text-fill: #f44336;
+    -fx-font-size: 12px;
+}
+
+.label-success {
+    -fx-text-fill: #2E7D32;
+    -fx-font-weight: bold;
+}

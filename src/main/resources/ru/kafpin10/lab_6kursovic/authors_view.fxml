@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.AuthorsController">
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <Label text="Управление авторами" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="10">
+        <TextField fx:id="searchField" promptText="Поиск по ФИО или email" HBox.hgrow="ALWAYS"/>
+        <Button text="Найти" onAction="#handleSearch"/>
+        <Button text="Очистить" onAction="#handleClearSearch"/>
+        <Button text="Добавить" onAction="#handleAddAuthor"/>
+        <Button text="Обновить" onAction="#handleRefresh"/>
+    </HBox>
+
+    <TableView fx:id="authorsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+            <TableColumn fx:id="colFullName" text="ФИО" prefWidth="200"/>
+            <TableColumn fx:id="colBirthDate" text="Дата рождения" prefWidth="100"/>
+            <TableColumn fx:id="colEmail" text="Email" prefWidth="150"/>
+            <TableColumn fx:id="colPhone" text="Телефон" prefWidth="120"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10">
+        <Button text="Редактировать" onAction="#handleEditAuthor"/>
+        <Button text="Удалить" onAction="#handleDeleteAuthor"/>
+    </HBox>
+</VBox>

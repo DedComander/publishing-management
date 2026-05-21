@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.PaymentsController">
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <Label text="Платежи по заказам" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="10">
+        <Label text="Дата с:"/>
+        <DatePicker fx:id="startDate" promptText="Дата от"/>
+        <Label text="по:"/>
+        <DatePicker fx:id="endDate" promptText="Дата до"/>
+        <Button text="Фильтр" onAction="#handleFilterByDate"/>
+        <Button text="Сбросить" onAction="#handleResetFilter"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Зарегистрировать платеж" onAction="#handleAddPayment"/>
+        <Button text="Обновить" onAction="#handleRefresh"/>
+    </HBox>
+
+    <TableView fx:id="paymentsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colPaymentId" text="ID" prefWidth="80"/>
+            <TableColumn fx:id="colOrderNumber" text="Заказ №" prefWidth="120"/>
+            <TableColumn fx:id="colAmount" text="Сумма" prefWidth="120"/>
+            <TableColumn fx:id="colPaymentDate" text="Дата платежа" prefWidth="120"/>
+            <TableColumn fx:id="colPaymentType" text="Тип" prefWidth="120"/>
+            <TableColumn fx:id="colPaymentStatus" text="Статус" prefWidth="100"/>
+            <TableColumn fx:id="colTransactionRef" text="Транзакция" prefWidth="150"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10">
+        <Button text="Детали" onAction="#handleViewDetails"/>
+    </HBox>
+</VBox>

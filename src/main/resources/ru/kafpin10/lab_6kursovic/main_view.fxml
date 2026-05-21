@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.MainController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Издательство - Система управления заказами" styleClass="label-title"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <Separator/>
+
+    <HBox spacing="20" alignment="CENTER">
+        <Button fx:id="ordersButton" text="Заказы" onAction="#handleOrders" prefWidth="120"/>
+        <Button fx:id="clientsButton" text="Клиенты" onAction="#handleClients" prefWidth="120"/>
+        <Button fx:id="authorsButton" text="Авторы" onAction="#handleAuthors" prefWidth="120"/>
+        <Button fx:id="paymentsButton" text="Платежи" onAction="#handlePayments" prefWidth="120"/>
+        <Button fx:id="profileButton" text="Профиль" onAction="#handleProfile" prefWidth="120" visible="false"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="roleLabel" style="-fx-text-fill: #2E7D32; -fx-font-weight: bold;"/>
+        <Button fx:id="logoutButton" text="Выйти" onAction="#handleLogout" styleClass="button-danger" prefWidth="80"/>
+    </HBox>
+
+    <Separator/>
+
+    <VBox fx:id="contentArea" VBox.vgrow="ALWAYS"/>
+</VBox>

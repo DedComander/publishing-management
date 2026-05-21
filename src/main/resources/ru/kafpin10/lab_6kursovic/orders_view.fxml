@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ru.kafpin10.lab_6kursovic.OrdersController">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+
+    <HBox spacing="10">
+        <Label text="Поиск по статусу:"/>
+        <ComboBox fx:id="statusFilter" promptText="Все статусы"/>
+        <Button text="Найти" onAction="#handleFilterByStatus"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="availableOrdersButton" text="Доступные заказы" onAction="#handleAvailableOrders"
+                styleClass="button-accent" visible="false"/>
+        <Button fx:id="newOrderButton" text="Новый заказ" onAction="#handleNewOrder"/>
+        <Button text="Обновить" onAction="#handleRefresh"/>
+    </HBox>
+
+    <TableView fx:id="ordersTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn text="№ заказа" fx:id="colOrderNumber" prefWidth="120"/>
+            <TableColumn text="Название издания" fx:id="colTitle" prefWidth="250"/>
+            <TableColumn text="Клиент" fx:id="colClient" prefWidth="200"/>
+            <TableColumn text="Тип продукции" fx:id="colProductType" prefWidth="150"/>
+            <TableColumn text="Статус" fx:id="colStatus" prefWidth="100"/>
+            <TableColumn text="Сумма" fx:id="colTotalCost" prefWidth="120"/>
+            <TableColumn text="Дата заказа" fx:id="colOrderDate" prefWidth="120"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10">
+        <Button fx:id="changeStatusButton" text="Изменить статус" onAction="#handleChangeStatus"/>
+        <Button fx:id="payOrderButton" text="Оплатить" onAction="#handlePayOrder" styleClass="button-accent"/>
+        <Button fx:id="cancelOrderButton" text="Отменить" onAction="#handleCancelOrder" styleClass="button-danger"/>
+    </HBox>
+</VBox>
