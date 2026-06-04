@@ -12,7 +12,7 @@ public class AuthorEarning {
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
 
-    // Конструктор
+
     public AuthorEarning(Long earningId, Long orderId, Long authorId, BigDecimal amount,
                          String status, LocalDateTime createdAt, LocalDateTime paidAt) {
         this.earningId = earningId;
@@ -24,7 +24,7 @@ public class AuthorEarning {
         this.paidAt = paidAt;
     }
 
-    // Геттеры и сеттеры
+
     public Long getEarningId() { return earningId; }
     public void setEarningId(Long earningId) { this.earningId = earningId; }
     public Long getOrderId() { return orderId; }

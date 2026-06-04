@@ -1,15 +1,21 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
-import ru.kafpin10.lab_6kursovic.impl.AuthorDAOImpl;
+import ru.kafpin10.lab_6kursovic.model.Author;
+import ru.kafpin10.lab_6kursovic.model.Client;
+import ru.kafpin10.lab_6kursovic.Session;
+import ru.kafpin10.lab_6kursovic.model.User;
+import ru.kafpin10.lab_6kursovic.dao.ClientDAO;
+import ru.kafpin10.lab_6kursovic.dao.AuthorDAO;
 import ru.kafpin10.lab_6kursovic.impl.ClientDAOImpl;
+import ru.kafpin10.lab_6kursovic.impl.AuthorDAOImpl;
 import ru.kafpin10.lab_6kursovic.service.PaymentService;
 import ru.kafpin10.lab_6kursovic.service.impl.PaymentServiceImpl;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -31,9 +37,11 @@ public class ProfileController {
     @FXML private TextField rechargeAmount;
     @FXML private ListView<String> historyList;
     @FXML private ImageView avatarView;
-    @FXML private Button rechargeButton;   // добавим fx:id в profile_view.fxml
+    @FXML private Button rechargeButton;
 
     private final PaymentService paymentService = new PaymentServiceImpl();
+    private final ClientDAO clientDAO = new ClientDAOImpl();
+    private final AuthorDAO authorDAO = new AuthorDAOImpl();
     private User currentUser;
 
     @FXML
@@ -58,7 +66,7 @@ public class ProfileController {
     }
 
     private void loadClientProfile() {
-        Client client = new ClientDAOImpl().findById(currentUser.getRelatedId()).orElse(null);
+        Client client = clientDAO.findById(currentUser.getRelatedId()).orElse(null);
         if (client != null) {
             nameLabel.setText(client.getFullName());
             phoneLabel.setText(client.getPhone());
@@ -67,7 +75,7 @@ public class ProfileController {
     }
 
     private void loadAuthorProfile() {
-        Author author = new AuthorDAOImpl().findById(currentUser.getRelatedId()).orElse(null);
+        Author author = authorDAO.findById(currentUser.getRelatedId()).orElse(null);
         if (author != null) {
             nameLabel.setText(author.getFullName());
             phoneLabel.setText(author.getPhone());
@@ -98,7 +106,9 @@ public class ProfileController {
             if ("CLIENT".equals(currentUser.getRole())) {
                 success = paymentService.addClientBalance(currentUser.getRelatedId(), amount);
             } else {
-                success = paymentService.addAuthorBalance(currentUser.getRelatedId(), amount);
+                // Автор не может пополнять баланс
+                showError("Автор не может пополнять баланс");
+                return;
             }
 
             if (success) {
@@ -121,14 +131,14 @@ public class ProfileController {
         fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif")
         );
-        File selectedFile = fileChooser.showOpenDialog(null);
+        File selectedFile = fileChooser.showOpenDialog(avatarView.getScene().getWindow());
         if (selectedFile != null) {
             try {
-                // Копируем файл в папку avatars в директории проекта
-                String fileName = "avatar_" + currentUser.getRole().toLowerCase() + "_" + currentUser.getRelatedId() + ".png";
+                String fileName = "avatar_" + currentUser.getRole().toLowerCase() + "_" + currentUser.getRelatedId() + getExtension(selectedFile.getName());
                 Path destPath = Paths.get("avatars", fileName);
                 File destDir = destPath.getParent().toFile();
                 if (!destDir.exists()) destDir.mkdirs();
+
                 try (FileInputStream fis = new FileInputStream(selectedFile);
                      FileOutputStream fos = new FileOutputStream(destPath.toFile())) {
                     byte[] buffer = new byte[1024];
@@ -137,11 +147,12 @@ public class ProfileController {
                         fos.write(buffer, 0, len);
                     }
                 }
+
                 String relativePath = "avatars/" + fileName;
                 saveAvatarPathToDB(relativePath);
-                // Загружаем изображение в ImageView
                 avatarView.setImage(new Image(new FileInputStream(destPath.toFile())));
                 showInfo("Аватар успешно загружен!");
+
             } catch (IOException e) {
                 e.printStackTrace();
                 showError("Не удалось сохранить аватар");
@@ -149,11 +160,17 @@ public class ProfileController {
         }
     }
 
+    private String getExtension(String fileName) {
+        int dotIndex = fileName.lastIndexOf('.');
+        return (dotIndex > 0) ? fileName.substring(dotIndex) : ".png";
+    }
+
     private void saveAvatarPathToDB(String path) {
         String table = "CLIENT".equals(currentUser.getRole()) ? "clients" : "authors";
         String idCol = "CLIENT".equals(currentUser.getRole()) ? "client_id" : "author_id";
+
         String sql = "UPDATE publishing." + table + " SET avatar_path = ? WHERE " + idCol + " = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, path);
             stmt.setLong(2, currentUser.getRelatedId());
@@ -166,8 +183,9 @@ public class ProfileController {
     private void loadAvatar() {
         String table = "CLIENT".equals(currentUser.getRole()) ? "clients" : "authors";
         String idCol = "CLIENT".equals(currentUser.getRole()) ? "client_id" : "author_id";
+
         String sql = "SELECT avatar_path FROM publishing." + table + " WHERE " + idCol + " = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, currentUser.getRelatedId());
             var rs = stmt.executeQuery();
@@ -178,7 +196,6 @@ public class ProfileController {
                     if (file.exists()) {
                         avatarView.setImage(new Image(new FileInputStream(file)));
                     } else {
-                        // пробуем загрузить из classpath?
                         var url = getClass().getResource("/" + path);
                         if (url != null) avatarView.setImage(new Image(url.toString()));
                     }

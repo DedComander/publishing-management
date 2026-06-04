@@ -1,72 +1,89 @@
 package ru.kafpin10.lab_6kursovic.service.impl;
 
-import ru.kafpin10.lab_6kursovic.AuthorBalance;
-import ru.kafpin10.lab_6kursovic.ClientBalance;
 import ru.kafpin10.lab_6kursovic.service.PaymentService;
-import ru.kafpin10.lab_6kursovic.impl.AuthorBalanceDAOImpl;
-import ru.kafpin10.lab_6kursovic.impl.ClientBalanceDAOImpl;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 public class PaymentServiceImpl implements PaymentService {
 
-    private final ClientBalanceDAOImpl clientBalanceDAO = new ClientBalanceDAOImpl();
-    private final AuthorBalanceDAOImpl authorBalanceDAO = new AuthorBalanceDAOImpl();
-
-    // ==================== МЕТОДЫ ДЛЯ КЛИЕНТОВ ====================
-
-    @Override
-    public boolean processClientPayment(Long clientId, BigDecimal amount) {
-        // Списываем деньги с баланса клиента
-        return clientBalanceDAO.deductBalance(clientId, amount);
-    }
-
     @Override
     public boolean addClientBalance(Long clientId, BigDecimal amount) {
-        // Убедимся, что запись о балансе существует
-        clientBalanceDAO.createBalance(clientId);
-        return clientBalanceDAO.addBalance(clientId, amount);
+        String sql = "UPDATE publishing.client_balances SET balance = balance + ? WHERE client_id = ?";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setBigDecimal(1, amount);
+            stmt.setLong(2, clientId);
+            return stmt.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
     public BigDecimal getClientBalance(Long clientId) {
-        var balanceOpt = clientBalanceDAO.findByClientId(clientId);
-        return balanceOpt.map(ClientBalance::getBalance).orElse(BigDecimal.ZERO);
+        String sql = "SELECT balance FROM publishing.client_balances WHERE client_id = ?";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, clientId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) return rs.getBigDecimal("balance");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return BigDecimal.ZERO;
     }
 
-    // ==================== МЕТОДЫ ДЛЯ АВТОРОВ ====================
-
     @Override
-    public boolean addAuthorBalance(Long authorId, BigDecimal amount) {
-        // Убедимся, что запись о балансе существует
-        authorBalanceDAO.createBalance(authorId);
-        return authorBalanceDAO.addBalance(authorId, amount);
-    }
-
-    @Override
-    public boolean processAuthorPayment(Long authorId, BigDecimal amount) {
-        // Списываем деньги с баланса автора (если нужно)
-        return authorBalanceDAO.deductBalance(authorId, amount);
+    public boolean processClientPayment(Long clientId, BigDecimal amount) {
+        return addClientBalance(clientId, amount.negate());
     }
 
     @Override
     public BigDecimal getAuthorBalance(Long authorId) {
-        var balanceOpt = authorBalanceDAO.findByAuthorId(authorId);
-        return balanceOpt.map(AuthorBalance::getBalance).orElse(BigDecimal.ZERO);
+        String sql = "SELECT balance FROM publishing.author_balances WHERE author_id = ?";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, authorId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) return rs.getBigDecimal("balance");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return BigDecimal.ZERO;
     }
 
-    // ==================== МЕТОДЫ ДЛЯ НАЧИСЛЕНИЯ ЗА ЗАКАЗ ====================
+    @Override
+    public boolean addAuthorBalance(Long authorId, BigDecimal amount) {
+        String sql = "UPDATE publishing.author_balances SET balance = balance + ? WHERE author_id = ?";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setBigDecimal(1, amount);
+            stmt.setLong(2, authorId);
+            return stmt.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
     @Override
+    public boolean processAuthorPayment(Long authorId, BigDecimal amount) {
+        return addAuthorBalance(authorId, amount.negate());
+    }
+
+    // Авторам начисляем только через payOrder
+    @Override
     public boolean addAuthorEarning(Long orderId, Long authorId, BigDecimal amount) {
-        // Начисляем автору деньги за заказ
-        authorBalanceDAO.createBalance(authorId);
-        return authorBalanceDAO.addBalance(authorId, amount);
+        return addAuthorBalance(authorId, amount);
     }
 
     @Override
     public boolean payAuthor(Long authorId, BigDecimal amount) {
-        // Выплата автору (списание с баланса)
-        return authorBalanceDAO.deductBalance(authorId, amount);
+        return processAuthorPayment(authorId, amount);
     }
 }

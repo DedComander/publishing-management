@@ -1,4 +1,4 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -6,7 +6,11 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.GridPane;
+import ru.kafpin10.lab_6kursovic.model.Client;
 import ru.kafpin10.lab_6kursovic.impl.ClientDAOImpl;
+
+import java.util.Optional;
 
 public class ClientsController {
 
@@ -76,8 +80,17 @@ public class ClientsController {
 
     @FXML
     private void handleAddClient() {
-        // Вызов диалога добавления клиента (можно реализовать отдельно)
-        showInfo("Функция добавления клиента будет реализована позже");
+        Dialog<Client> dialog = createClientDialog(null);
+        Optional<Client> result = dialog.showAndWait();
+        result.ifPresent(client -> {
+            Client created = clientDAO.create(client);
+            if (created != null) {
+                loadClients();
+                showInfo("Клиент добавлен");
+            } else {
+                showError("Не удалось добавить клиента");
+            }
+        });
     }
 
     @FXML
@@ -87,7 +100,18 @@ public class ClientsController {
             showWarning("Выберите клиента для редактирования");
             return;
         }
-        showInfo("Редактирование клиента: " + selected.getFullName());
+
+        Dialog<Client> dialog = createClientDialog(selected);
+        Optional<Client> result = dialog.showAndWait();
+        result.ifPresent(client -> {
+            boolean updated = clientDAO.update(client);
+            if (updated) {
+                loadClients();
+                showInfo("Клиент обновлён");
+            } else {
+                showError("Не удалось обновить клиента");
+            }
+        });
     }
 
     @FXML
@@ -113,6 +137,92 @@ public class ClientsController {
                 }
             }
         });
+    }
+
+    private Dialog<Client> createClientDialog(Client existing) {
+        Dialog<Client> dialog = new Dialog<>();
+        dialog.setTitle(existing == null ? "Добавление клиента" : "Редактирование клиента");
+
+        ButtonType saveButtonType = new ButtonType("Сохранить", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+
+        ComboBox<String> typeCombo = new ComboBox<>(FXCollections.observableArrayList("INDIVIDUAL", "COMPANY"));
+        typeCombo.setValue(existing != null ? existing.getClientType() : "INDIVIDUAL");
+
+        TextField fullNameField = new TextField();
+        fullNameField.setPromptText("ФИО (для физлица)");
+
+        TextField companyNameField = new TextField();
+        companyNameField.setPromptText("Название компании");
+
+        TextField innField = new TextField();
+        innField.setPromptText("ИНН");
+
+        TextField phoneField = new TextField();
+        phoneField.setPromptText("Телефон");
+
+        TextField emailField = new TextField();
+        emailField.setPromptText("Email");
+
+        TextField addressField = new TextField();
+        addressField.setPromptText("Адрес");
+
+        TextField contactField = new TextField();
+        contactField.setPromptText("Контактное лицо");
+
+        if (existing != null) {
+            fullNameField.setText(existing.getFullName());
+            companyNameField.setText(existing.getCompanyName());
+            innField.setText(existing.getInn());
+            phoneField.setText(existing.getPhone());
+            emailField.setText(existing.getEmail());
+            addressField.setText(existing.getAddress());
+            contactField.setText(existing.getContactPerson());
+        }
+
+        grid.add(new Label("Тип:"), 0, 0);
+        grid.add(typeCombo, 1, 0);
+        grid.add(new Label("ФИО:"), 0, 1);
+        grid.add(fullNameField, 1, 1);
+        grid.add(new Label("Компания:"), 0, 2);
+        grid.add(companyNameField, 1, 2);
+        grid.add(new Label("ИНН:"), 0, 3);
+        grid.add(innField, 1, 3);
+        grid.add(new Label("Телефон:"), 0, 4);
+        grid.add(phoneField, 1, 4);
+        grid.add(new Label("Email:"), 0, 5);
+        grid.add(emailField, 1, 5);
+        grid.add(new Label("Адрес:"), 0, 6);
+        grid.add(addressField, 1, 6);
+        grid.add(new Label("Контакт:"), 0, 7);
+        grid.add(contactField, 1, 7);
+
+        dialog.getDialogPane().setContent(grid);
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == saveButtonType) {
+                return new Client(
+                        existing != null ? existing.getClientId() : null,
+                        typeCombo.getValue(),
+                        fullNameField.getText(),
+                        companyNameField.getText(),
+                        innField.getText(),
+                        phoneField.getText(),
+                        emailField.getText(),
+                        addressField.getText(),
+                        contactField.getText(),
+                        null,
+                        null
+                );
+            }
+            return null;
+        });
+
+        return dialog;
     }
 
     private void showInfo(String msg) {

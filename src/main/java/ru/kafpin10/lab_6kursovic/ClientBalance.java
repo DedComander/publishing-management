@@ -16,7 +16,7 @@ public class ClientBalance {
         this.updatedAt = updatedAt;
     }
 
-    // Геттеры и сеттеры
+
     public Long getClientId() { return clientId; }
     public void setClientId(Long clientId) { this.clientId = clientId; }
     public BigDecimal getBalance() { return balance; }

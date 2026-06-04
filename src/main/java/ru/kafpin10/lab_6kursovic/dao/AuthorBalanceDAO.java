@@ -1,4 +1,6 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.dao;
+
+import ru.kafpin10.lab_6kursovic.AuthorBalance;
 
 import java.math.BigDecimal;
 import java.util.Optional;

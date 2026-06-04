@@ -9,6 +9,8 @@
     <version>1.0-SNAPSHOT</version>
     <name>LAb_6Kursovic</name>
 
+
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.10.2</junit.version>

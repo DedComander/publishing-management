@@ -1,4 +1,6 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.dao;
+
+import ru.kafpin10.lab_6kursovic.model.Client;
 
 import java.util.List;
 import java.util.Optional;

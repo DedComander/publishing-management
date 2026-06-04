@@ -1,4 +1,4 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -8,6 +8,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import ru.kafpin10.lab_6kursovic.MainApplication;
+import ru.kafpin10.lab_6kursovic.model.Order;
+import ru.kafpin10.lab_6kursovic.Session;
+import ru.kafpin10.lab_6kursovic.model.User;
 import ru.kafpin10.lab_6kursovic.impl.OrderDAOImpl;
 import ru.kafpin10.lab_6kursovic.service.OrderService;
 import ru.kafpin10.lab_6kursovic.service.PaymentService;
@@ -16,6 +20,7 @@ import ru.kafpin10.lab_6kursovic.service.impl.PaymentServiceImpl;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URL;
 
 public class OrdersController {
 
@@ -76,7 +81,7 @@ public class OrdersController {
 
         statusFilter.setItems(FXCollections.observableArrayList("NEW", "IN_PROGRESS", "PRINTING", "READY", "DELIVERED", "CANCELLED", "PAID"));
 
-        // Показываем кнопку "Доступные заказы" только для автора
+
         if (currentUser != null && "AUTHOR".equals(currentUser.getRole())) {
             if (availableOrdersButton != null) {
                 availableOrdersButton.setVisible(true);
@@ -123,18 +128,24 @@ public class OrdersController {
 
     @FXML
     private void handleNewOrder() {
-        // Только клиент или админ могут создавать заказы
         if (currentUser != null && "AUTHOR".equals(currentUser.getRole())) {
             showAlert("Доступ запрещён", "Автор не может создавать заказы");
             return;
         }
-
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("order_form.fxml"));
+            URL url = MainApplication.class.getResource("/ru/kafpin10/lab_6kursovic/order_form.fxml");
+            if (url == null) {
+                showAlert("Ошибка", "Файл order_form.fxml не найден в ресурсах. Проверьте сборку.");
+                return;
+            }
+            FXMLLoader loader = new FXMLLoader(url);
             Stage stage = new Stage();
             stage.setTitle("Новый заказ - Издательство");
             Scene scene = new Scene(loader.load());
-            scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+
+            URL cssUrl = MainApplication.class.getResource("/ru/kafpin10/lab_6kursovic/styles.css");
+            if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());
+
             stage.setScene(scene);
             stage.setMinWidth(650);
             stage.setMinHeight(600);
@@ -142,7 +153,7 @@ public class OrdersController {
             loadOrdersByRole();
         } catch (IOException e) {
             e.printStackTrace();
-            showAlert("Ошибка", "Не удалось открыть форму создания заказа");
+            showAlert("Ошибка", "Не удалось открыть форму создания заказа: " + e.getMessage());
         }
     }
 
@@ -306,19 +317,29 @@ public class OrdersController {
         }
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("available_orders_view.fxml"));
+            URL url = MainApplication.class.getResource("/ru/kafpin10/lab_6kursovic/available_orders_view.fxml");
+            if (url == null) {
+                showAlert("Ошибка", "Файл available_orders_view.fxml не найден в ресурсах. Проверьте сборку.");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(url);
             Stage stage = new Stage();
             stage.setTitle("Доступные заказы");
+
             Scene scene = new Scene(loader.load());
-            scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+            URL cssUrl = MainApplication.class.getResource("/ru/kafpin10/lab_6kursovic/styles.css");
+            if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());
+
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(500);
             stage.showAndWait();
+
             loadOrdersByRole();
         } catch (IOException e) {
             e.printStackTrace();
-            showAlert("Ошибка", "Не удалось открыть список доступных заказов");
+            showAlert("Ошибка", "Не удалось открыть список доступных заказов: " + e.getMessage());
         }
     }
 

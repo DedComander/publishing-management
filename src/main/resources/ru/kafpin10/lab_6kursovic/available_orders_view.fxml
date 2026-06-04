@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ru.kafpin10.lab_6kursovic.AvailableOrdersController">
+      fx:controller="ru.kafpin10.lab_6kursovic.controller.AvailableOrdersController">
     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
 
     <Label text="Доступные заказы (без автора)" styleClass="label-title"/>

@@ -1,12 +1,12 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
+import ru.kafpin10.lab_6kursovic.Session;
+import ru.kafpin10.lab_6kursovic.model.User;
 import ru.kafpin10.lab_6kursovic.impl.UserDAOImpl;
 
 public class LoginController {
@@ -23,19 +23,33 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (phone.isEmpty() || password.isEmpty()) {
-            messageLabel.setText("Введите номер телефона и пароль");
+            messageLabel.setText("Введите логин и пароль");
             return;
         }
 
-        if (userDAO.authenticate(phone, password)) {
+        try {
             User user = userDAO.findByPhone(phone).orElse(null);
-            if (user != null) {
-                openMainWindow(user);
-            } else {
+            if (user == null) {
                 messageLabel.setText("Пользователь не найден");
+                return;
             }
-        } else {
-            messageLabel.setText("Неверный номер телефона или пароль");
+
+            if (!password.equals(user.getPasswordHash())) {
+                messageLabel.setText("Неверный пароль");
+                return;
+            }
+
+            if (!user.getIsActive()) {
+                messageLabel.setText("Учётная запись заблокирована");
+                return;
+            }
+
+            Session.setCurrentUser(user);
+            openMainWindow(user);
+
+        } catch (Exception e) {
+            messageLabel.setText("Ошибка входа: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -48,18 +62,17 @@ public class LoginController {
 
     private void openMainWindow(User user) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("main_view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ru/kafpin10/lab_6kursovic/main_view.fxml"));
             Scene scene = new Scene(loader.load(), 1400, 600);
-            scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+            var cssUrl = getClass().getResource("/ru/kafpin10/lab_6kursovic/styles.css");
+            if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());
 
             MainController controller = loader.getController();
-            controller.setCurrentUser(user);    // ✅ главное – передаём пользователя
-
-            Session.setCurrentUser(user);       // сохраняем в сессии для других окон
+            controller.setCurrentUser(user);
 
             Stage stage = (Stage) phoneField.getScene().getWindow();
             stage.setScene(scene);
-            stage.setTitle("Издательство - Система управления заказами");
+            stage.setTitle("Издательство — " + user.getRole());
             stage.show();
         } catch (Exception e) {
             e.printStackTrace();

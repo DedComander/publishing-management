@@ -16,7 +16,7 @@ public class AuthorBalance {
         this.updatedAt = updatedAt;
     }
 
-    // Геттеры и сеттеры
+
     public Long getAuthorId() { return authorId; }
     public void setAuthorId(Long authorId) { this.authorId = authorId; }
     public BigDecimal getBalance() { return balance; }

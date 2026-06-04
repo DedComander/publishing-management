@@ -1,4 +1,4 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -7,6 +7,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import ru.kafpin10.lab_6kursovic.Session;
+import ru.kafpin10.lab_6kursovic.model.User;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.io.IOException;
 
@@ -19,20 +22,20 @@ public class MainController {
     @FXML private Button paymentsButton;
     @FXML private Button profileButton;
     @FXML private Button logoutButton;
-    @FXML private Label roleLabel;          // подпись роли
+    @FXML private Label roleLabel;
 
     private User currentUser;
+    private static final String RESOURCE_PREFIX = "/ru/kafpin10/lab_6kursovic/";
 
     @FXML
     public void initialize() {
-        // Инициализация пустая – ждём setCurrentUser
+
     }
 
     public void setCurrentUser(User user) {
         this.currentUser = user;
         applyPermissions();
 
-        // После настройки видимости показываем заказы (если кнопка заказов видна)
         if (ordersButton != null && ordersButton.isVisible()) {
             handleOrders();
         }
@@ -67,8 +70,6 @@ public class MainController {
                 profileButton.setVisible(true);
                 roleLabel.setText("Роль: АВТОР");
                 break;
-            default:
-                break;
         }
     }
 
@@ -80,39 +81,22 @@ public class MainController {
         if (profileButton != null) profileButton.setVisible(visible);
     }
 
-    @FXML
-    private void handleOrders() {
-        loadView("orders_view.fxml");
-    }
-
-    @FXML
-    private void handleClients() {
-        loadView("clients_view.fxml");
-    }
-
-    @FXML
-    private void handleAuthors() {
-        loadView("authors_view.fxml");
-    }
-
-    @FXML
-    private void handlePayments() {
-        loadView("payments_view.fxml");
-    }
-
-    @FXML
-    private void handleProfile() {
-        loadView("profile_view.fxml");
-    }
+    @FXML private void handleOrders() { loadView("orders_view.fxml"); }
+    @FXML private void handleClients() { loadView("clients_view.fxml"); }
+    @FXML private void handleAuthors() { loadView("authors_view.fxml"); }
+    @FXML private void handlePayments() { loadView("payments_view.fxml"); }
+    @FXML private void handleProfile() { loadView("profile_view.fxml"); }
 
     @FXML
     private void handleLogout() {
         Session.clear();
+        DatabaseManager.getInstance().disconnect();
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("login_view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ru/kafpin10/lab_6kursovic/login_view.fxml"));
             Stage stage = (Stage) contentArea.getScene().getWindow();
             Scene scene = new Scene(loader.load(), 400, 300);
-            scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+            var cssUrl = getClass().getResource(RESOURCE_PREFIX + "styles.css");
+            if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());
             stage.setScene(scene);
             stage.setTitle("Вход в систему");
         } catch (IOException e) {
@@ -122,11 +106,12 @@ public class MainController {
 
     private void loadView(String fxmlFile) {
         try {
-            VBox view = FXMLLoader.load(getClass().getResource(fxmlFile));
+            VBox view = FXMLLoader.load(getClass().getResource(RESOURCE_PREFIX + fxmlFile));
             contentArea.getChildren().clear();
             contentArea.getChildren().add(view);
         } catch (IOException e) {
             e.printStackTrace();
+            System.err.println("Не удалось загрузить: " + fxmlFile);
         }
     }
 }

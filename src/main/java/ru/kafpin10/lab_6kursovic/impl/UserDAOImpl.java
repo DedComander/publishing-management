@@ -1,8 +1,8 @@
 package ru.kafpin10.lab_6kursovic.impl;
 
-import ru.kafpin10.lab_6kursovic.User;
-import ru.kafpin10.lab_6kursovic.UserDAO;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.model.User;
+import ru.kafpin10.lab_6kursovic.dao.UserDAO;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.sql.*;
 import java.util.Optional;
@@ -11,10 +11,34 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public Optional<User> findByPhone(String phone) {
-        String sql = "SELECT * FROM publishing.users WHERE phone = ? AND is_active = true";
-        try (Connection conn = DatabaseConnection.getConnection();
+        String sql = "SELECT user_id, phone, password_hash, role, related_id, created_at, is_active FROM publishing.users WHERE phone = ? AND is_active = true";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, phone);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getLong("user_id"));
+                user.setPhone(rs.getString("phone"));
+                user.setPasswordHash(rs.getString("password_hash"));
+                user.setRole(rs.getString("role"));
+                user.setRelatedId(rs.getLong("related_id"));
+                user.setCreatedAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null);
+                user.setIsActive(rs.getBoolean("is_active"));
+                return Optional.of(user);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<User> findByDbLogin(String dbLogin) {
+        String sql = "SELECT user_id, phone, password_hash, role, related_id, created_at, is_active FROM publishing.users WHERE db_login = ? AND is_active = true";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, dbLogin);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 return Optional.of(mapRow(rs));
@@ -27,17 +51,15 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public boolean authenticate(String phone, String password) {
-        Optional<User> userOpt = findByPhone(phone);
-        if (userOpt.isEmpty()) return false;
-        User user = userOpt.get();
-        // В реальном проекте нужно сравнивать хэш, здесь просто сравнение строк
-        return password.equals(user.getPasswordHash());
+        // Теперь аутентификация только через таблицу, без попытки переподключения к БД
+        Optional<User> user = findByPhone(phone);
+        return user.isPresent() && password.equals(user.get().getPasswordHash());
     }
 
     @Override
     public Optional<User> findById(Long id) {
-        String sql = "SELECT * FROM publishing.users WHERE user_id = ? AND is_active = true";
-        try (Connection conn = DatabaseConnection.getConnection();
+        String sql = "SELECT user_id, phone, password_hash, role, related_id, created_at, is_active FROM publishing.users WHERE user_id = ? AND is_active = true";
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
             ResultSet rs = stmt.executeQuery();
@@ -52,14 +74,14 @@ public class UserDAOImpl implements UserDAO {
 
     private User mapRow(ResultSet rs) throws SQLException {
         Timestamp createdAt = rs.getTimestamp("created_at");
-        return new User(
-                rs.getLong("user_id"),
-                rs.getString("phone"),
-                rs.getString("password_hash"),
-                rs.getString("role"),
-                rs.getLong("related_id"),
-                createdAt != null ? createdAt.toLocalDateTime() : null,
-                rs.getBoolean("is_active")
-        );
+        User user = new User();
+        user.setUserId(rs.getLong("user_id"));
+        user.setPhone(rs.getString("phone"));
+        user.setPasswordHash(rs.getString("password_hash"));
+        user.setRole(rs.getString("role"));
+        user.setRelatedId(rs.getLong("related_id"));
+        user.setCreatedAt(createdAt != null ? createdAt.toLocalDateTime() : null);
+        user.setIsActive(rs.getBoolean("is_active"));
+        return user;
     }
 }

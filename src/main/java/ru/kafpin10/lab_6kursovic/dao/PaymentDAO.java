@@ -1,6 +1,7 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.dao;
 
-import java.math.BigDecimal;
+import ru.kafpin10.lab_6kursovic.model.Payment;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

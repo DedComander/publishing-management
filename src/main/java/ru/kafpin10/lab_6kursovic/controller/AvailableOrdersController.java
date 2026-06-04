@@ -1,16 +1,19 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import ru.kafpin10.lab_6kursovic.model.Order;
+import ru.kafpin10.lab_6kursovic.Session;
+import ru.kafpin10.lab_6kursovic.model.User;
 import ru.kafpin10.lab_6kursovic.impl.OrderDAOImpl;
 import ru.kafpin10.lab_6kursovic.service.OrderService;
 import ru.kafpin10.lab_6kursovic.service.impl.OrderServiceImpl;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 public class AvailableOrdersController {
 
@@ -38,14 +41,7 @@ public class AvailableOrdersController {
     }
 
     private void loadAvailableOrders() {
-        List<Order> allOrders = orderService.getAllOrders();
-        // Фильтруем заказы: только NEW и без авторов
-        List<Order> available = allOrders.stream()
-                .filter(o -> "NEW".equals(o.getOrderStatus()))
-                .filter(o -> orderService.getOrderAuthors(o.getOrderId()).isEmpty())
-                .collect(Collectors.toList());
-
-        orderList = FXCollections.observableArrayList(available);
+        orderList = FXCollections.observableArrayList(orderService.getAvailableOrdersForAuthor());
         ordersTable.setItems(orderList);
     }
 

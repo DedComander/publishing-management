@@ -1,12 +1,14 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.controller;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import ru.kafpin10.lab_6kursovic.model.Payment;
+import ru.kafpin10.lab_6kursovic.dao.PaymentDAO;
 import ru.kafpin10.lab_6kursovic.impl.PaymentDAOImpl;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -25,13 +27,12 @@ public class PaymentsController {
     @FXML private DatePicker startDate;
     @FXML private DatePicker endDate;
 
-    private PaymentDAOImpl paymentDAO;
+    private PaymentDAO paymentDAO;
     private ObservableList<Payment> paymentList;
 
     @FXML
     public void initialize() {
         paymentDAO = new PaymentDAOImpl();
-
 
         colOrderNumber.setCellValueFactory(cellData ->
                 new SimpleStringProperty(getOrderNumber(cellData.getValue().getOrderId())));
@@ -52,8 +53,9 @@ public class PaymentsController {
 
     private String getOrderNumber(Long orderId) {
         if (orderId == null) return "";
+        // Используем DatabaseManager вместо DatabaseConnection
         String sql = "SELECT order_number FROM publishing.orders WHERE order_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, orderId);
             ResultSet rs = stmt.executeQuery();
@@ -94,7 +96,7 @@ public class PaymentsController {
 
     @FXML
     private void handleAddPayment() {
-        showInfo("Регистрация платежа будет реализована позже");
+        showInfo("Регистрация платежа выполняется автоматически при оплате заказа");
     }
 
     @FXML

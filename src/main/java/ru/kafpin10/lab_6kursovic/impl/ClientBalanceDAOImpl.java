@@ -1,19 +1,20 @@
 package ru.kafpin10.lab_6kursovic.impl;
 
 import ru.kafpin10.lab_6kursovic.ClientBalance;
-import ru.kafpin10.lab_6kursovic.ClientBalanceDAO;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.dao.ClientBalanceDAO;
+import ru.kafpin10.lab_6kursovic.dao.BaseDao;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.Optional;
 
-public class ClientBalanceDAOImpl implements ClientBalanceDAO {
+public class ClientBalanceDAOImpl extends BaseDao implements ClientBalanceDAO {
 
     @Override
     public Optional<ClientBalance> findByClientId(Long clientId) {
         String sql = "SELECT * FROM publishing.client_balances WHERE client_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, clientId);
             ResultSet rs = stmt.executeQuery();
@@ -28,13 +29,12 @@ public class ClientBalanceDAOImpl implements ClientBalanceDAO {
 
     @Override
     public boolean addBalance(Long clientId, BigDecimal amount) {
-        String sql = "UPDATE publishing.client_balances SET balance = balance + ?, updated_at = NOW() WHERE client_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setBigDecimal(1, amount);
-            stmt.setLong(2, clientId);
-            int updated = stmt.executeUpdate();
-            return updated > 0;
+        // Пополнение через хранимую процедуру
+        String sql = "{call publishing.sp_client_balance_add(?, ?)}";
+        try (CallableStatement stmt = prepareCallWithParams(sql, clientId, amount)) {
+            stmt.registerOutParameter(3, Types.BOOLEAN);
+            stmt.execute();
+            return stmt.getBoolean(3);
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
@@ -43,24 +43,15 @@ public class ClientBalanceDAOImpl implements ClientBalanceDAO {
 
     @Override
     public boolean deductBalance(Long clientId, BigDecimal amount) {
-        String sql = "UPDATE publishing.client_balances SET balance = balance - ?, updated_at = NOW() WHERE client_id = ? AND balance >= ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setBigDecimal(1, amount);
-            stmt.setLong(2, clientId);
-            stmt.setBigDecimal(3, amount);
-            int updated = stmt.executeUpdate();
-            return updated > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        // Списание — только через sp_order_pay (в рамках оплаты заказа)
+        throw new UnsupportedOperationException("Use sp_order_pay for balance deduction");
     }
 
     @Override
     public boolean createBalance(Long clientId) {
+        // Автоматически создаётся процедурой sp_client_balance_add или триггером
         String sql = "INSERT INTO publishing.client_balances (client_id, balance) VALUES (?, 0) ON CONFLICT (client_id) DO NOTHING";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, clientId);
             stmt.executeUpdate();

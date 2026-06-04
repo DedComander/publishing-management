@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ru.kafpin10.lab_6kursovic.OrdersController">
+      fx:controller="ru.kafpin10.lab_6kursovic.controller.OrdersController">
     <padding>
         <Insets top="10" right="10" bottom="10" left="10"/>
     </padding>
@@ -37,5 +37,6 @@
         <Button fx:id="changeStatusButton" text="Изменить статус" onAction="#handleChangeStatus"/>
         <Button fx:id="payOrderButton" text="Оплатить" onAction="#handlePayOrder" styleClass="button-accent"/>
         <Button fx:id="cancelOrderButton" text="Отменить" onAction="#handleCancelOrder" styleClass="button-danger"/>
+        <Button text="Детали" onAction="#handleViewDetails"/>
     </HBox>
 </VBox>

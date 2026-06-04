@@ -1,6 +1,6 @@
 package ru.kafpin10.lab_6kursovic.service;
 
-import ru.kafpin10.lab_6kursovic.Order;
+import ru.kafpin10.lab_6kursovic.model.Order;
 import ru.kafpin10.lab_6kursovic.OrderAuthor;
 
 import java.math.BigDecimal;

@@ -1,43 +1,37 @@
 package ru.kafpin10.lab_6kursovic.impl;
 
-import ru.kafpin10.lab_6kursovic.Contract;
-import ru.kafpin10.lab_6kursovic.ContractDAO;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.model.Contract;
+import ru.kafpin10.lab_6kursovic.dao.ContractDAO;
+import ru.kafpin10.lab_6kursovic.dao.BaseDao;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ContractDAOImpl implements ContractDAO {
+public class ContractDAOImpl extends BaseDao implements ContractDAO {
 
     @Override
     public Contract create(Contract contract) {
-        String sql = """
-            INSERT INTO publishing.contracts 
-            (order_id, contract_number, contract_date, total_amount, advance_amount,
-             signed_date, expiry_date, contract_status, file_path, notes, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING contract_id, created_at
-            """;
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, contract.getOrderId());
-            stmt.setString(2, contract.getContractNumber());
-            stmt.setDate(3, Date.valueOf(contract.getContractDate()));
-            stmt.setBigDecimal(4, contract.getTotalAmount());
-            stmt.setBigDecimal(5, contract.getAdvanceAmount());
-            stmt.setDate(6, contract.getSignedDate() != null ? Date.valueOf(contract.getSignedDate()) : null);
-            stmt.setDate(7, contract.getExpiryDate() != null ? Date.valueOf(contract.getExpiryDate()) : null);
-            stmt.setString(8, contract.getContractStatus());
-            stmt.setString(9, contract.getFilePath());
-            stmt.setString(10, contract.getNotes());
-            stmt.setString(11, contract.getCreatedBy() != null ? contract.getCreatedBy() : "SYSTEM");
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                contract.setContractId(rs.getLong("contract_id"));
-                contract.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-            }
+        String sql = "{call publishing.sp_contract_create(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = prepareCallWithParams(sql,
+                contract.getOrderId(),
+                contract.getContractNumber(),
+                contract.getContractDate(),
+                contract.getTotalAmount(),
+                contract.getAdvanceAmount(),
+                contract.getSignedDate(),
+                contract.getExpiryDate(),
+                contract.getContractStatus(),
+                contract.getFilePath(),
+                contract.getNotes(),
+                contract.getCreatedBy())) {
+
+            stmt.registerOutParameter(12, Types.BIGINT);
+            stmt.execute();
+
+            contract.setContractId(stmt.getLong(12));
             return contract;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -48,7 +42,7 @@ public class ContractDAOImpl implements ContractDAO {
     @Override
     public Optional<Contract> findById(Long id) {
         String sql = "SELECT * FROM publishing.contracts WHERE contract_id = ? AND is_deleted = false";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
             ResultSet rs = stmt.executeQuery();
@@ -62,7 +56,7 @@ public class ContractDAOImpl implements ContractDAO {
     @Override
     public Optional<Contract> findByOrderId(Long orderId) {
         String sql = "SELECT * FROM publishing.contracts WHERE order_id = ? AND is_deleted = false";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, orderId);
             ResultSet rs = stmt.executeQuery();
@@ -77,7 +71,7 @@ public class ContractDAOImpl implements ContractDAO {
     public List<Contract> findAll() {
         List<Contract> list = new ArrayList<>();
         String sql = "SELECT * FROM publishing.contracts WHERE is_deleted = false ORDER BY contract_date DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) list.add(mapRow(rs));
@@ -89,27 +83,20 @@ public class ContractDAOImpl implements ContractDAO {
 
     @Override
     public boolean update(Contract contract) {
-        String sql = """
-            UPDATE publishing.contracts 
-            SET order_id = ?, contract_number = ?, contract_date = ?, total_amount = ?, advance_amount = ?,
-                signed_date = ?, expiry_date = ?, contract_status = ?, file_path = ?, notes = ?,
-                updated_at = NOW(), updated_by = CURRENT_USER
-            WHERE contract_id = ?
-            """;
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, contract.getOrderId());
-            stmt.setString(2, contract.getContractNumber());
-            stmt.setDate(3, Date.valueOf(contract.getContractDate()));
-            stmt.setBigDecimal(4, contract.getTotalAmount());
-            stmt.setBigDecimal(5, contract.getAdvanceAmount());
-            stmt.setDate(6, contract.getSignedDate() != null ? Date.valueOf(contract.getSignedDate()) : null);
-            stmt.setDate(7, contract.getExpiryDate() != null ? Date.valueOf(contract.getExpiryDate()) : null);
-            stmt.setString(8, contract.getContractStatus());
-            stmt.setString(9, contract.getFilePath());
-            stmt.setString(10, contract.getNotes());
-            stmt.setLong(11, contract.getContractId());
-            return stmt.executeUpdate() > 0;
+        String sql = "{call publishing.sp_contract_update(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = prepareCallWithParams(sql,
+                contract.getContractId(),
+                contract.getContractNumber(),
+                contract.getContractDate(),
+                contract.getTotalAmount(),
+                contract.getAdvanceAmount(),
+                contract.getSignedDate(),
+                contract.getExpiryDate(),
+                contract.getContractStatus(),
+                contract.getFilePath(),
+                contract.getNotes())) {
+            stmt.execute();
+            return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
@@ -118,11 +105,10 @@ public class ContractDAOImpl implements ContractDAO {
 
     @Override
     public boolean delete(Long id) {
-        String sql = "UPDATE publishing.contracts SET is_deleted = true, deleted_at = NOW() WHERE contract_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, id);
-            return stmt.executeUpdate() > 0;
+        String sql = "{call publishing.sp_contract_delete(?)}";
+        try (CallableStatement stmt = prepareCallWithParams(sql, id)) {
+            stmt.execute();
+            return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;

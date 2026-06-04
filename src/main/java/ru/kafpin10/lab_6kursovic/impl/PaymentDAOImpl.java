@@ -1,8 +1,9 @@
 package ru.kafpin10.lab_6kursovic.impl;
 
-import ru.kafpin10.lab_6kursovic.Payment;
-import ru.kafpin10.lab_6kursovic.PaymentDAO;
-import ru.kafpin10.lab_6kursovic.util.DatabaseConnection;
+import ru.kafpin10.lab_6kursovic.model.Payment;
+import ru.kafpin10.lab_6kursovic.dao.PaymentDAO;
+import ru.kafpin10.lab_6kursovic.dao.BaseDao;
+import ru.kafpin10.lab_6kursovic.util.DatabaseManager;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -10,44 +11,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class PaymentDAOImpl implements PaymentDAO {
+public class PaymentDAOImpl extends BaseDao implements PaymentDAO {
 
     @Override
     public Payment create(Payment payment) {
-        String sql = """
-            INSERT INTO publishing.payments 
-            (order_id, contract_id, amount, payment_date, payment_type, payment_status, transaction_ref, notes, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING payment_id, created_at
-            """;
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, payment.getOrderId());
-            if (payment.getContractId() != null) stmt.setLong(2, payment.getContractId());
-            else stmt.setNull(2, Types.BIGINT);
-            stmt.setBigDecimal(3, payment.getAmount());
-            stmt.setDate(4, Date.valueOf(payment.getPaymentDate()));
-            stmt.setString(5, payment.getPaymentType());
-            stmt.setString(6, payment.getPaymentStatus());
-            stmt.setString(7, payment.getTransactionRef());
-            stmt.setString(8, payment.getNotes());
-            stmt.setString(9, payment.getCreatedBy() != null ? payment.getCreatedBy() : "SYSTEM");
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                payment.setPaymentId(rs.getLong("payment_id"));
-                payment.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-            }
-            return payment;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
+        // Создание платежа — только через sp_order_pay (в OrderDAOImpl)
+        throw new UnsupportedOperationException("Payments created only via sp_order_pay");
     }
 
     @Override
     public Optional<Payment> findById(Long id) {
         String sql = "SELECT * FROM publishing.payments WHERE payment_id = ? AND is_deleted = false";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
             ResultSet rs = stmt.executeQuery();
@@ -62,7 +37,7 @@ public class PaymentDAOImpl implements PaymentDAO {
     public List<Payment> findAll() {
         List<Payment> list = new ArrayList<>();
         String sql = "SELECT * FROM publishing.payments WHERE is_deleted = false ORDER BY payment_date DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) list.add(mapRow(rs));
@@ -76,7 +51,7 @@ public class PaymentDAOImpl implements PaymentDAO {
     public List<Payment> findByOrder(Long orderId) {
         List<Payment> list = new ArrayList<>();
         String sql = "SELECT * FROM publishing.payments WHERE order_id = ? AND is_deleted = false";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, orderId);
             ResultSet rs = stmt.executeQuery();
@@ -91,7 +66,7 @@ public class PaymentDAOImpl implements PaymentDAO {
     public List<Payment> findByDateRange(LocalDate start, LocalDate end) {
         List<Payment> list = new ArrayList<>();
         String sql = "SELECT * FROM publishing.payments WHERE payment_date BETWEEN ? AND ? AND is_deleted = false";
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DatabaseManager.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setDate(1, Date.valueOf(start));
             stmt.setDate(2, Date.valueOf(end));
@@ -105,39 +80,16 @@ public class PaymentDAOImpl implements PaymentDAO {
 
     @Override
     public boolean update(Payment payment) {
-        String sql = """
-            UPDATE publishing.payments 
-            SET order_id = ?, contract_id = ?, amount = ?, payment_date = ?, payment_type = ?,
-                payment_status = ?, transaction_ref = ?, notes = ?,
-                updated_at = NOW(), updated_by = CURRENT_USER
-            WHERE payment_id = ?
-            """;
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, payment.getOrderId());
-            if (payment.getContractId() != null) stmt.setLong(2, payment.getContractId());
-            else stmt.setNull(2, Types.BIGINT);
-            stmt.setBigDecimal(3, payment.getAmount());
-            stmt.setDate(4, Date.valueOf(payment.getPaymentDate()));
-            stmt.setString(5, payment.getPaymentType());
-            stmt.setString(6, payment.getPaymentStatus());
-            stmt.setString(7, payment.getTransactionRef());
-            stmt.setString(8, payment.getNotes());
-            stmt.setLong(9, payment.getPaymentId());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        // Платежи не редактируются (только отмена/возврат через процедуры)
+        throw new UnsupportedOperationException("Payments not editable directly");
     }
 
     @Override
     public boolean delete(Long id) {
-        String sql = "UPDATE publishing.payments SET is_deleted = true, deleted_at = NOW() WHERE payment_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, id);
-            return stmt.executeUpdate() > 0;
+        String sql = "{call publishing.sp_payment_cancel(?)}";
+        try (CallableStatement stmt = prepareCallWithParams(sql, id)) {
+            stmt.execute();
+            return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;

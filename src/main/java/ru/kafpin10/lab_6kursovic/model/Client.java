@@ -1,4 +1,4 @@
-package ru.kafpin10.lab_6kursovic;
+package ru.kafpin10.lab_6kursovic.model;
 
 
 
